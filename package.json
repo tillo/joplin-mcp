@@ -30,7 +30,7 @@
     "@modelcontextprotocol/sdk": "1.32.2",
     "@modelcontextprotocol/server": "2.5.0",
     "@modelcontextprotocol/client": "2.5.0",
-    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/node": "2.1.3",
     "@joplin/lib": "3.7.1",
     "@joplin/renderer": "3.7.1",
     "@joplin/utils": "3.7.1",
