@@ -3,7 +3,11 @@
 # streamable-HTTP settings to streamable_http_app(). A major bump can move the API again, so
 # take it through a Renovate MR and the test job, never a floating range (see the Dockerfile).
 mcp==2.3.0
-joppy>=1.0.0
+# joppy is pinned too: joplin_user_mcp re-implements its _request and lock checks (1.0.4).
+# 1.0.5 (2026-12-20) returns timezone-aware datetimes, which that lock check compares with a
+# naive now, and parses ISO dates without the trailing Z ("unconverted data remains: Z"):
+# per-user search and list failed for everyone from the 2026-12-21 rebuild on.
+joppy==1.0.4
 pydantic>=2.0.0
 httpx>=0.24.0
 PyJWT[crypto]>=2.10
