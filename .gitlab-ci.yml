@@ -56,6 +56,10 @@ buildkit:
       variables:
         IMAGE_TAGS: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
   extends: .buildkit-auth-setup
+  # No image without green tests. The scheduled daily rebuild re-resolves every unpinned
+  # dependency, and with `test` running beside this job it published a :latest whose
+  # tests failed (joppy 1.0.5, 2026-12-21): the running pod picked it up at the next bump.
+  needs: [test]
   script:
     - |
       buildctl-daemonless.sh build \
