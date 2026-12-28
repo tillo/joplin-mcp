@@ -18,7 +18,7 @@
   ],
   "packageRules": [
     {
-      "description": "@joplin/* STAY ON 3.7.1, in step with the joplin CLI. joplin 3.7.1 asks for @joplin/lib ~3.7, and @joplin/lib 3.7.4 (2026-11-12) depends on undici 8, which requires node >=22.19: on this image's Debian node 20 the engine-strict `npm install` fails and no image builds. The `overrides` hold every @joplin package the CLI pulls at 3.7.1. Lift this cap together with joplin itself, once the image runs node >=22.19.",
+      "description": "@joplin/* STAY IN STEP with the joplin CLI. joplin 3.7.1 asks for @joplin/lib ~3.7, and the `overrides` hold every @joplin package the CLI pulls at one version, so they follow 3.7.x patches only. The old <3.7.4 cap (undici 8 needs node >=22.19) went with the move to node 22 (infra-ik4p.32). Lift this to the next minor together with joplin itself.",
       "matchPackageNames": [
         "@joplin/lib",
         "@joplin/renderer",
@@ -26,14 +26,7 @@
         "@joplin/htmlpack",
         "@joplin/onenote-converter"
       ],
-      "allowedVersions": "<3.7.4"
-    },
-    {
-      "description": "@hono/node-server STAYS ON 2.1.x. @modelcontextprotocol/node and @modelcontextprotocol/sdk (under supergateway) ask for `^1.19.9 || ^2.x`, so the range floated to 2.2.0 (2026-12-24), which requires node >=22.12.0: on this image's Debian node 20 the engine-strict `npm install` failed and every main build from 2026-12-25 on failed (infra-yo6x7.7.10). The `overrides` hold it at 2.1.13, the last 2.x release that declares node >=20. Lift this cap once the image runs node >=22.12.",
-      "matchPackageNames": [
-        "@hono/node-server"
-      ],
-      "allowedVersions": "<2.2.0"
+      "allowedVersions": "<3.8"
     },
     {
       "description": "js-yaml STAYS ON 4.x. The `overrides` pin exists only to force a CVE-fixed js-yaml under @joplin/lib (prototype pollution, fixed in 4.1.1). js-yaml 5 changes what @joplin/lib's front-matter code relies on: load('') throws instead of returning undefined, a bare '---' loads as \"\" instead of null, an empty string dumps as a bare key that reads back as null, and 'y' loses its quotes. Lift this cap only when @joplin/lib itself depends on js-yaml 5 (Renovate MR !91, closed).",
@@ -50,11 +43,22 @@
       "allowedVersions": "<6"
     },
     {
-      "description": "engines.node is NOT a dependency: it states the node the base image ships (Debian nodejs, python:slim), and .npmrc engine-strict makes the image build fail on any package whose engines exclude it. constraintsFiltering=strict (top level) reads it so no update MR offers a version that needs a newer node (nanoid 6 needs >=22, infra-7ae4x). Change it only together with the base image's node.",
+      "description": "engines.node is NOT a dependency: it states the node the image ships (the pinned node stage in the Dockerfile), and .npmrc engine-strict makes the image build fail on any package whose engines exclude it. constraintsFiltering=strict (top level) reads it so no update MR offers a version that needs a newer node (nanoid 6 needs >=22, infra-7ae4x). Change it only together with the base image's node.",
       "matchDepTypes": [
         "engines"
       ],
       "enabled": false
+    },
+    {
+      "description": "node STAYS ON 22 LTS. The Dockerfile's node stage is the image's whole node runtime, and package.json engines.node (^22.19.0) must match it, so a major move is a port: bump both in one MR, then run the engine-strict install and both smokes. Patch and minor digests come through as normal MRs (infra-ik4p.32).",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "node",
+        "/(^|/)library/node$/"
+      ],
+      "allowedVersions": "<23"
     },
     {
       "description": "GRADUATED — minor+patch (promoted by the graduation tick / Windmill f/desk/renovate_graduate). The baseline here is MR-only, so this list is the whole minor+patch automerge. Must sit above GRADUATED — major. `__none__` is a sentinel, not a package: it keeps an emptied list inert instead of matching everything.",

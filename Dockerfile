@@ -4,6 +4,15 @@
 # --build-arg REGISTRY=<cache-prefix>/ to route the base image through it.
 
 ARG REGISTRY=
+
+# The node runtime comes from the official image, pinned by version and digest
+# (Renovate tracks both), instead of Debian's nodejs package: trixie ships node 20,
+# and tar 8, @joplin/lib 3.7.4 (undici 8) and @hono/node-server 2.2 all need
+# node >=22 (infra-ik4p.32). Same Debian release as python:slim, so the binary
+# links against the same glibc. Only the `node` binary is copied; npm is
+# mounted for the install step alone and never lands in the image.
+FROM ${REGISTRY}node:22.24.0-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298 AS node
+
 FROM ${REGISTRY}python:slim
 
 # ARG changes daily (passed from CI as $(date +%Y%m%d)) so this RUN's
@@ -13,8 +22,10 @@ ARG CACHEBUST_DAY=unset
 RUN echo "cache day: ${CACHEBUST_DAY}" && \
     apt-get update && apt-get -y upgrade && \
     apt-get install -y --no-install-recommends \
-    nodejs npm curl nginx gettext-base \
+    curl nginx gettext-base \
     && rm -rf /var/lib/apt/lists/*
+
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
 
 WORKDIR /app
 
@@ -28,28 +39,25 @@ WORKDIR /app
 #
 # The C toolchain is present only for this layer so sqlite3 compiles
 # deterministically instead of depending on a prebuilt download; it's purged
-# afterwards to stay lean. `npm` is purged too: after `apt-get purge -y npm &&
-# apt-get autoremove`, the whole /usr/share/nodejs library tree (handlebars,
-# pacote, picomatch, http-cache-semantics, …) is cascade-removed because the
-# `nodejs` package that stays depends only on libnode115 + node-corepack — that
-# removes the second, unrelated source of npm CVEs in the scan.
+# afterwards to stay lean. npm is not installed at all: the npm CLI from the
+# node stage is bind-mounted for this one RUN, so no npm tree (and none of its
+# vendored deps) is left in the image for the scan to report.
 #
 # .npmrc sets engine-strict: package.json `engines.node` states the node this
-# base ships (Debian nodejs 20), and `npm install` fails on any package, the
-# overrides included, whose engines range excludes it. Otherwise a pin like
-# nanoid 6 (node >=22) installs with only a warning and works until a patch
-# uses a 22-only API.
+# image ships (the node stage above, 22.x), and `npm install` fails on any
+# package, the overrides included, whose engines range excludes it.
 COPY package.json .npmrc /app/
-RUN apt-get update && apt-get install -y --no-install-recommends make g++ \
-    && npm install \
+RUN --mount=type=bind,from=node,source=/usr/local/lib/node_modules/npm,target=/opt/npm \
+    apt-get update && apt-get install -y --no-install-recommends make g++ \
+    && node /opt/npm/bin/npm-cli.js install \
     && ln -s /app/node_modules/.bin/joplin /usr/local/bin/joplin \
     && ln -s /app/node_modules/.bin/supergateway /usr/local/bin/supergateway \
-    && apt-get purge -y npm make g++ && apt-get autoremove -y \
+    && apt-get purge -y make g++ && apt-get autoremove -y \
     && rm -rf /var/lib/apt/lists/* /root/.npm
 
 # The joplin CLI must actually work on this image's node before the image may
 # be pushed: a note round trip through a filesystem sync target. It runs after
-# the npm/toolchain purge, so it tests the runtime as shipped.
+# the toolchain purge, so it tests the runtime as shipped.
 COPY smoke-joplin-cli.sh /app/smoke-joplin-cli.sh
 RUN /app/smoke-joplin-cli.sh
 
