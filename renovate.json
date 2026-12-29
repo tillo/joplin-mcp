@@ -29,6 +29,13 @@
       "allowedVersions": "<3.7.4"
     },
     {
+      "description": "@hono/node-server STAYS ON 2.1.x. @modelcontextprotocol/node and @modelcontextprotocol/sdk (under supergateway) ask for `^1.19.9 || ^2.x`, so the range floated to 2.2.0 (2026-12-24), which requires node >=22.12.0: on this image's Debian node 20 the engine-strict `npm install` failed and every main build from 2026-12-25 on failed (infra-yo6x7.7.10). The `overrides` hold it at 2.1.13, the last 2.x release that declares node >=20. Lift this cap once the image runs node >=22.12.",
+      "matchPackageNames": [
+        "@hono/node-server"
+      ],
+      "allowedVersions": "<2.2.0"
+    },
+    {
       "description": "js-yaml STAYS ON 4.x. The `overrides` pin exists only to force a CVE-fixed js-yaml under @joplin/lib (prototype pollution, fixed in 4.1.1). js-yaml 5 changes what @joplin/lib's front-matter code relies on: load('') throws instead of returning undefined, a bare '---' loads as \"\" instead of null, an empty string dumps as a bare key that reads back as null, and 'y' loses its quotes. Lift this cap only when @joplin/lib itself depends on js-yaml 5 (Renovate MR !91, closed).",
       "matchPackageNames": [
         "js-yaml"
