@@ -25,7 +25,7 @@ import time
 import uuid
 from enum import Enum
 from typing import Optional, List, Any
-from datetime import datetime
+from datetime import datetime, timezone
 from contextlib import contextmanager
 
 from mcp.server.mcpserver import MCPServer
@@ -66,6 +66,43 @@ def _filter_kwargs(dataclass_type, kwargs):
             v = None
         filtered[k] = v
     return filtered
+
+# Item times, whatever the joppy version. Joplin Server serves them as ISO 8601 with a "Z",
+# which joppy 1.0.5 no longer parses ("unconverted data remains: Z"), so they reach joppy as
+# epoch milliseconds, which every version reads. And they come out as naive UTC, as up to
+# 1.0.4: 1.0.5 makes them aware, and str() of an aware time (what the serializers write)
+# gains a "+00:00". Locks keep joppy's own kind, which its own lock checks compare against.
+_ISO_TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d+Z")
+
+
+def _is_time_field(name):
+    """The fields joppy reads as times."""
+    return name.endswith(("_time", "Time")) or name in ("todo_due", "todo_completed")
+
+
+def _epoch_ms(iso):
+    moment = datetime.strptime(iso, "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=timezone.utc)
+    return str(round(moment.timestamp() * 1000))
+
+
+def _naive_utc(value):
+    if isinstance(value, datetime) and value.tzinfo is not None:
+        return value.astimezone(timezone.utc).replace(tzinfo=None)
+    return value
+
+
+_original_base_post_init = dt.BaseData.__post_init__
+def _patched_base_post_init(self):
+    times = [f.name for f in dataclasses.fields(self) if _is_time_field(f.name)]
+    for name in times:
+        value = getattr(self, name)
+        if isinstance(value, str) and _ISO_TIME.fullmatch(value):
+            setattr(self, name, _epoch_ms(value))
+    _original_base_post_init(self)
+    if not isinstance(self, dt.LockData):
+        for name in times:
+            setattr(self, name, _naive_utc(getattr(self, name)))
+dt.BaseData.__post_init__ = _patched_base_post_init
 
 _original_resource_init = dt.ResourceData.__init__
 def _patched_resource_init(self, **kwargs):

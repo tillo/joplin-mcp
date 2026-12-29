@@ -836,7 +836,9 @@ def test_a_lock_is_kept_until_its_refresh_interval_has_passed(own_joplin, no_sha
     nid = own_joplin.add_note(1, "Plan", "x")
     api = jum.UserApi("app0", "app-password")
     api.current_sync_lock = api._add_lock()
-    api.current_sync_lock.updatedTime = fixed.replace(tzinfo=None) - api.lock_auto_refresh_interval
+    # In joppy's own kind of time: naive UTC up to 1.0.4, aware from 1.0.5.
+    lock_now = fixed if api.current_sync_lock.updatedTime.tzinfo else fixed.replace(tzinfo=None)
+    api.current_sync_lock.updatedTime = lock_now - api.lock_auto_refresh_interval
     posts = own_joplin.requests.count(("POST", "/api/locks"))
     api.get(f"/api/items/root:/{nid}.md:/content")
     assert own_joplin.requests.count(("POST", "/api/locks")) == posts  # due, not yet past due
