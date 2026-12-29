@@ -41,14 +41,20 @@ WORKDIR /app
 # deterministically instead of depending on a prebuilt download; it's purged
 # afterwards to stay lean. npm is not installed at all: the npm CLI from the
 # node stage is bind-mounted for this one RUN, so no npm tree (and none of its
-# vendored deps) is left in the image for the scan to report.
+# vendored deps) is left in the image for the scan to report. The node
+# headers are mounted the same way and named as npm_config_nodedir, so a
+# sqlite3 source build compiles against this exact node and never downloads
+# headers. sqlite3 is overridden to 6.x: 5.1.6 installs through node-pre-gyp
+# 1.x and node-gyp 8, which call tar's stream API that tar 8 removed.
 #
 # .npmrc sets engine-strict: package.json `engines.node` states the node this
 # image ships (the node stage above, 22.x), and `npm install` fails on any
 # package, the overrides included, whose engines range excludes it.
 COPY package.json .npmrc /app/
 RUN --mount=type=bind,from=node,source=/usr/local/lib/node_modules/npm,target=/opt/npm \
-    apt-get update && apt-get install -y --no-install-recommends make g++ \
+    --mount=type=bind,from=node,source=/usr/local/include/node,target=/opt/node/include/node \
+    export npm_config_nodedir=/opt/node \
+    && apt-get update && apt-get install -y --no-install-recommends make g++ \
     && node /opt/npm/bin/npm-cli.js install \
     && ln -s /app/node_modules/.bin/joplin /usr/local/bin/joplin \
     && ln -s /app/node_modules/.bin/supergateway /usr/local/bin/supergateway \
