@@ -13,12 +13,10 @@
       "properties": {
        "note_id": {
         "description": "The note ID to tag",
-        "title": "Note Id",
         "type": "string"
        },
        "tag_id": {
         "description": "The tag ID",
-        "title": "Tag Id",
         "type": "string"
        }
       },
@@ -38,21 +36,18 @@
     "required": [
      "params"
     ],
-    "title": "joplin_add_tag_to_noteArguments",
     "type": "object"
    },
    "name": "joplin_add_tag_to_note",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_add_tag_to_noteOutput",
     "type": "object"
    }
   },
@@ -71,7 +66,6 @@
        "content": {
         "description": "Text to insert into the section. A trailing newline is added if missing.",
         "minLength": 1,
-        "title": "Content",
         "type": "string"
        },
        "heading_level": {
@@ -79,25 +73,21 @@
         "description": "Markdown heading level to match (1-6). Default 2 (## Heading).",
         "maximum": 6,
         "minimum": 1,
-        "title": "Heading Level",
         "type": "integer"
        },
        "note_id": {
         "description": "The ID of the note to update",
-        "title": "Note Id",
         "type": "string"
        },
        "position": {
         "default": "bottom",
         "description": "'top' inserts immediately after the heading line, 'bottom' inserts at the end of the section.",
         "pattern": "^(top|bottom)$",
-        "title": "Position",
         "type": "string"
        },
        "section_heading": {
         "description": "Heading text to locate, e.g. 'Done (recent)'. Matched against a Markdown heading line of the given level.",
         "minLength": 1,
-        "title": "Section Heading",
         "type": "string"
        }
       },
@@ -118,21 +108,18 @@
     "required": [
      "params"
     ],
-    "title": "joplin_append_to_sectionArguments",
     "type": "object"
    },
    "name": "joplin_append_to_section",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_append_to_sectionOutput",
     "type": "object"
    }
   },
@@ -150,7 +137,6 @@
       "properties": {
        "note_id": {
         "description": "The ID of the note to update",
-        "title": "Note Id",
         "type": "string"
        },
        "operations": {
@@ -159,7 +145,6 @@
          "$ref": "#/$defs/PatchOperation"
         },
         "minItems": 1,
-        "title": "Operations",
         "type": "array"
        }
       },
@@ -176,13 +161,11 @@
        "replace": {
         "default": "",
         "description": "Replacement text. Empty string deletes the search match.",
-        "title": "Replace",
         "type": "string"
        },
        "search": {
         "description": "Exact substring to find in the note body. Must occur exactly once.",
         "minLength": 1,
-        "title": "Search",
         "type": "string"
        }
       },
@@ -201,21 +184,18 @@
     "required": [
      "params"
     ],
-    "title": "joplin_apply_patchArguments",
     "type": "object"
    },
    "name": "joplin_apply_patch",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_apply_patchOutput",
     "type": "object"
    }
   },
@@ -240,13 +220,11 @@
          }
         ],
         "default": null,
-        "description": "Parent notebook ID",
-        "title": "Parent Id"
+        "description": "Parent notebook ID"
        },
        "title": {
         "description": "The notebook title",
         "minLength": 1,
-        "title": "Title",
         "type": "string"
        }
       },
@@ -265,21 +243,18 @@
     "required": [
      "params"
     ],
-    "title": "joplin_create_folderArguments",
     "type": "object"
    },
    "name": "joplin_create_folder",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_create_folderOutput",
     "type": "object"
    }
   },
@@ -298,7 +273,6 @@
        "body": {
         "default": "",
         "description": "The note body in Markdown format",
-        "title": "Body",
         "type": "string"
        },
        "is_todo": {
@@ -311,18 +285,15 @@
          }
         ],
         "default": false,
-        "description": "Whether this note is a todo item",
-        "title": "Is Todo"
+        "description": "Whether this note is a todo item"
        },
        "parent_id": {
         "description": "ID of the notebook to create the note in (required)",
-        "title": "Parent Id",
         "type": "string"
        },
        "title": {
         "description": "The note title",
         "minLength": 1,
-        "title": "Title",
         "type": "string"
        }
       },
@@ -342,21 +313,18 @@
     "required": [
      "params"
     ],
-    "title": "joplin_create_noteArguments",
     "type": "object"
    },
    "name": "joplin_create_note",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_create_noteOutput",
     "type": "object"
    }
   },
@@ -374,7 +342,6 @@
        "title": {
         "description": "The tag name",
         "minLength": 1,
-        "title": "Title",
         "type": "string"
        }
       },
@@ -393,21 +360,18 @@
     "required": [
      "params"
     ],
-    "title": "joplin_create_tagArguments",
     "type": "object"
    },
    "name": "joplin_create_tag",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_create_tagOutput",
     "type": "object"
    }
   },
@@ -425,7 +389,6 @@
       "properties": {
        "folder_id": {
         "description": "The ID of the notebook to delete",
-        "title": "Folder Id",
         "type": "string"
        }
       },
@@ -444,21 +407,18 @@
     "required": [
      "params"
     ],
-    "title": "joplin_delete_folderArguments",
     "type": "object"
    },
    "name": "joplin_delete_folder",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_delete_folderOutput",
     "type": "object"
    }
   },
@@ -476,7 +436,6 @@
       "properties": {
        "note_id": {
         "description": "The ID of the note to delete",
-        "title": "Note Id",
         "type": "string"
        }
       },
@@ -495,21 +454,18 @@
     "required": [
      "params"
     ],
-    "title": "joplin_delete_noteArguments",
     "type": "object"
    },
    "name": "joplin_delete_note",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_delete_noteOutput",
     "type": "object"
    }
   },
@@ -526,7 +482,6 @@
       "properties": {
        "note_id": {
         "description": "The ID of the note to retrieve",
-        "title": "Note Id",
         "type": "string"
        },
        "response_format": {
@@ -557,21 +512,18 @@
     "required": [
      "params"
     ],
-    "title": "joplin_get_noteArguments",
     "type": "object"
    },
    "name": "joplin_get_note",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_get_noteOutput",
     "type": "object"
    }
   },
@@ -611,21 +563,18 @@
     "required": [
      "params"
     ],
-    "title": "joplin_list_foldersArguments",
     "type": "object"
    },
    "name": "joplin_list_folders",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_list_foldersOutput",
     "type": "object"
    }
   },
@@ -650,8 +599,7 @@
          }
         ],
         "default": null,
-        "description": "Filter notes by notebook ID",
-        "title": "Folder Id"
+        "description": "Filter notes by notebook ID"
        },
        "response_format": {
         "$ref": "#/$defs/ResponseFormat",
@@ -678,21 +626,18 @@
     "required": [
      "params"
     ],
-    "title": "joplin_list_notesArguments",
     "type": "object"
    },
    "name": "joplin_list_notes",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_list_notesOutput",
     "type": "object"
    }
   },
@@ -732,21 +677,18 @@
     "required": [
      "params"
     ],
-    "title": "joplin_list_tagsArguments",
     "type": "object"
    },
    "name": "joplin_list_tags",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_list_tagsOutput",
     "type": "object"
    }
   },
@@ -758,21 +700,18 @@
    "description": "Check if Joplin Server is accessible.\n\nReturns:\n    JSON with connection status\n",
    "inputSchema": {
     "properties": {},
-    "title": "joplin_pingArguments",
     "type": "object"
    },
    "name": "joplin_ping",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_pingOutput",
     "type": "object"
    }
   },
@@ -792,23 +731,19 @@
         "default": 2,
         "maximum": 6,
         "minimum": 1,
-        "title": "Heading Level",
         "type": "integer"
        },
        "new_content": {
         "description": "Replacement body for the section. The heading line itself is preserved.",
-        "title": "New Content",
         "type": "string"
        },
        "note_id": {
         "description": "The ID of the note to update",
-        "title": "Note Id",
         "type": "string"
        },
        "section_heading": {
         "description": "Heading text to locate",
         "minLength": 1,
-        "title": "Section Heading",
         "type": "string"
        }
       },
@@ -829,21 +764,18 @@
     "required": [
      "params"
     ],
-    "title": "joplin_replace_sectionArguments",
     "type": "object"
    },
    "name": "joplin_replace_section",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_replace_sectionOutput",
     "type": "object"
    }
   },
@@ -869,7 +801,6 @@
        "query": {
         "description": "Search query (searches in title and body)",
         "minLength": 1,
-        "title": "Query",
         "type": "string"
        },
        "response_format": {
@@ -892,21 +823,18 @@
     "required": [
      "params"
     ],
-    "title": "joplin_search_notesArguments",
     "type": "object"
    },
    "name": "joplin_search_notes",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_search_notesOutput",
     "type": "object"
    }
   },
@@ -931,8 +859,7 @@
          }
         ],
         "default": null,
-        "description": "New body content in Markdown",
-        "title": "Body"
+        "description": "New body content in Markdown"
        },
        "force": {
         "anyOf": [
@@ -944,12 +871,10 @@
          }
         ],
         "default": false,
-        "description": "Bypass the destructive-replacement safety guards (shrink-guard + unexpanded-shell-substitution detector). Required for legitimate migrations / drastic restructures that genuinely shrink the body. Default false.",
-        "title": "Force"
+        "description": "Bypass the destructive-replacement safety guards (shrink-guard + unexpanded-shell-substitution detector). Required for legitimate migrations / drastic restructures that genuinely shrink the body. Default false."
        },
        "note_id": {
         "description": "The ID of the note to update",
-        "title": "Note Id",
         "type": "string"
        },
        "parent_id": {
@@ -962,8 +887,7 @@
          }
         ],
         "default": null,
-        "description": "Move note to this notebook ID",
-        "title": "Parent Id"
+        "description": "Move note to this notebook ID"
        },
        "title": {
         "anyOf": [
@@ -975,8 +899,7 @@
          }
         ],
         "default": null,
-        "description": "New title for the note",
-        "title": "Title"
+        "description": "New title for the note"
        }
       },
       "required": [
@@ -994,21 +917,18 @@
     "required": [
      "params"
     ],
-    "title": "joplin_update_noteArguments",
     "type": "object"
    },
    "name": "joplin_update_note",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_update_noteOutput",
     "type": "object"
    }
   }
@@ -1041,14 +961,12 @@
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_add_tag_to_noteOutput",
     "type": "object"
    }
   },
@@ -1100,14 +1018,12 @@
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_append_to_sectionOutput",
     "type": "object"
    }
   },
@@ -1159,14 +1075,12 @@
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_apply_patchOutput",
     "type": "object"
    }
   },
@@ -1178,21 +1092,18 @@
    "description": "Connect Chat to my own Joplin notes (notes.mdapi.ch), or check that it is connected.\nWhen it is not connected yet, this returns a link: give it to me, I open it, sign in to\nJoplin with my own account and press Authorise, then call this again. The other joplin_*\ntools return the same link while the connection is missing.",
    "inputSchema": {
     "properties": {},
-    "title": "joplin_connectArguments",
     "type": "object"
    },
    "name": "joplin_connect",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_connectOutput",
     "type": "object"
    }
   },
@@ -1223,14 +1134,12 @@
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_create_folderOutput",
     "type": "object"
    }
   },
@@ -1273,14 +1182,12 @@
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_create_noteOutput",
     "type": "object"
    }
   },
@@ -1307,14 +1214,12 @@
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_create_tagOutput",
     "type": "object"
    }
   },
@@ -1327,21 +1232,18 @@
    "description": "Disconnect Chat from my Joplin notes: Chat forgets its credential and removes it in\nJoplin (the 'vchat.mdapi.ch' entry on notes.mdapi.ch/applications). My notes are not\ntouched. Use it only when I ask to disconnect.",
    "inputSchema": {
     "properties": {},
-    "title": "joplin_disconnectArguments",
     "type": "object"
    },
    "name": "joplin_disconnect",
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_disconnectOutput",
     "type": "object"
    }
   },
@@ -1367,14 +1269,12 @@
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_get_noteOutput",
     "type": "object"
    }
   },
@@ -1393,14 +1293,12 @@
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_list_foldersOutput",
     "type": "object"
    }
   },
@@ -1424,14 +1322,12 @@
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_list_notesOutput",
     "type": "object"
    }
   },
@@ -1450,14 +1346,12 @@
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_list_tagsOutput",
     "type": "object"
    }
   },
@@ -1501,14 +1395,12 @@
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_replace_sectionOutput",
     "type": "object"
    }
   },
@@ -1535,14 +1427,12 @@
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_search_notesOutput",
     "type": "object"
    }
   },
@@ -1585,14 +1475,12 @@
    "outputSchema": {
     "properties": {
      "result": {
-      "title": "Result",
       "type": "string"
      }
     },
     "required": [
      "result"
     ],
-    "title": "joplin_update_noteOutput",
     "type": "object"
    }
   }
