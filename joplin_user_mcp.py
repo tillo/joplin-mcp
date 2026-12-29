@@ -340,8 +340,11 @@ class UserApi(ServerApi):
             raise LockError("No sync lock. Acquire a lock before issuing requests.")
         if not self._is_lock_active(self.current_sync_lock.updatedTime):
             raise LockError("Sync lock expired. Delete the lock before issuing requests.")
-        now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
-        if self.current_sync_lock.updatedTime + self.lock_auto_refresh_interval < now:
+        updated = self.current_sync_lock.updatedTime
+        now = datetime.datetime.now(datetime.timezone.utc)
+        if updated.tzinfo is None:  # joppy up to 1.0.4 hands out naive UTC, 1.0.5 aware
+            now = now.replace(tzinfo=None)
+        if updated + self.lock_auto_refresh_interval < now:
             self.current_sync_lock = self._add_lock()
 
     def _request(self, method, path, query=None, data=None, files=None, json=None, headers=None):
