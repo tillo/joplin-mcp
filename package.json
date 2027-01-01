@@ -22,7 +22,7 @@
     "request": {
       "form-data": "4.0.7"
     },
-    "js-yaml": "4.3.3",
+    "js-yaml": "4.4.0",
     "multiparty": "4.3.1",
     "nanoid": "5.1.16",
     "sharp": "0.35.6",
