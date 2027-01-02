@@ -9,6 +9,9 @@ include:
     file: /buildkit-before-script.yml
     ref: main
   - project: mdapi/ci-templates
+    file: /build.yml
+    ref: main
+  - project: mdapi/ci-templates
     file: /notify.yml
     ref: main
   - project: mdapi/ci-templates
@@ -25,62 +28,15 @@ stages:
   - notify
   - code-scan
 
+# Build + push: the shared job in mdapi/ci-templates (build.yml) owns the tag
+# set, zot publishing, retry, the `publish` environment and the digest hand-off
+# to scan/sign, so this job only states what differs (infra-t3264).
 buildkit:
-  image:
-    name: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/moby/buildkit:rootless
-    entrypoint: [""]
-  stage: build
-  tags:
-    - mdapi
+  extends: .buildkit-build
+  needs:
+  - test
   variables:
-    BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
-    CACHE_IMAGE: $CI_REGISTRY_IMAGE:cache
-  # ⛔⛔ This job used to publish :latest from EVERY pipeline, branches included —
-  # it had no `rules:` at all. Combined with a Deployment on `imagePullPolicy:
-  # Always` + Keel `policy: force`, that made a plain `git push` of any branch a
-  # PRODUCTION DEPLOY, with neither merge nor review in the path.
-  #
-  # Demonstrated on mdapi/keycloak 2026-09-22: pipeline 35876, on an unmerged
-  # branch, published :latest and the running pod picked it up about ten minutes
-  # BEFORE the MR was merged.
-  #
-  # ⭐ The build still runs everywhere — losing MR validation would be a real cost
-  # and the build is what catches a broken Dockerfile. Only the TAG SET is
-  # conditional: the floating tag Keel deploys from is minted on the default
-  # branch only, while branches and MRs publish just the immutable SHA tag.
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      variables:
-        IMAGE_TAGS: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA,$CI_REGISTRY_IMAGE:latest"
-    - when: on_success
-      variables:
-        IMAGE_TAGS: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
-  extends: .buildkit-auth-setup
-  # No image without green tests. The scheduled daily rebuild re-resolves every unpinned
-  # dependency, and with `test` running beside this job it published a :latest whose
-  # tests failed (joppy 1.0.5, 2026-12-21): the running pod picked it up at the next bump.
-  needs: [test]
-  script:
-    - |
-      buildctl-daemonless.sh build \
-        --frontend dockerfile.v0 \
-        --local context=. \
-        --local dockerfile=. \
-        --export-cache type=registry,ref=$CACHE_IMAGE \
-        --import-cache type=registry,ref=$CACHE_IMAGE \
-        --opt platform=linux/amd64 \
-        --opt build-arg:CACHEBUST_DAY=$(date +%Y%m%d) \
-        --opt build-arg:REGISTRY=$(echo "${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}" | sed "s|:443||")/ \
-        --progress=plain \
-        --output type=image,\"name=${IMAGE_TAGS}\",push=true \
-        > build.log 2>&1 || EXIT_CODE=$?
-      cat build.log
-      exit ${EXIT_CODE:-0}
-  artifacts:
-    when: always
-    paths:
-      - build.log
-    expire_in: 7 days
+    BUILD_ARGS: --opt build-arg:REGISTRY=@DEP_PROXY_PREFIX@/
 
 # Runs tests/ on every pipeline, MRs included: a job without `rules:` is absent
 # from MR pipelines. Same requirements.txt as the image, on the image's base.
